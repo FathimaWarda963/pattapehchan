@@ -1,41 +1,48 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
 import { getSaved } from '../storage'
-import { searchRecords } from '../data/records'
-
-const examples = ['Perera', 'Lot 12', 'Selvam']
+import { getRecords, roadSides, searchRecords } from '../data/records'
+import { clearSearches, recentSearches, rememberSearch } from '../data/activity'
 
 export default function Search() {
   const { t } = useTranslation()
   const country = getSaved('pp-country')
-  const [query, setQuery] = useState('')
-  const [submitted, setSubmitted] = useState(null)
+  const [params, setParams] = useSearchParams()
+  const submitted = params.get('q')
+  const roadOnly = params.get('road') === '1'
+  const [draft, setDraft] = useState(null)
+  const [recent, setRecent] = useState(() => recentSearches(country))
+  const query = draft ?? submitted ?? ''
+  const examples = getRecords(country).map((record) => record.plotNumber)
 
   if (!country) return <Navigate to="/" replace />
 
   const run = (value) => {
-    setQuery(value)
-    setSubmitted(value)
+    const term = value.trim()
+    setDraft(null)
+    setParams(roadOnly ? { q: term, road: '1' } : { q: term })
+    setRecent(rememberSearch(country, term))
   }
 
   const onSubmit = (e) => {
     e.preventDefault()
-    if (query.trim()) setSubmitted(query)
+    if (query.trim()) run(query)
   }
 
-  const results = submitted === null ? [] : searchRecords(country, submitted)
+  const matches = submitted === null ? [] : searchRecords(country, submitted)
+  const results = roadOnly ? matches.filter((record) => roadSides(record).length) : matches
 
   return (
     <div>
       <h1 className="font-display text-3xl font-bold text-forest">{t('search.title')}</h1>
 
-      {country !== 'lk' && (
-        <p className="mt-4 rounded-2xl border border-line bg-paper p-4 text-ink/90">
-          {t('search.pkNotice')}
-        </p>
-      )}
+      <p className="pp-intro">{t('search.sampleNote')}</p>
+      <div className="pp-actions">
+        <Link className="pp-button" to="/saved">{t('product.saved')}</Link>
+        <Link className="pp-button" to="/compare">{t('product.compare')}</Link>
+      </div>
 
       <form onSubmit={onSubmit} className="mt-6">
         <label htmlFor="q" className="block text-lg font-semibold text-forest">
@@ -45,8 +52,8 @@ export default function Search() {
           id="q"
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('search.placeholder')}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={examples[0]}
           autoComplete="off"
           className="mt-2 w-full min-h-[56px] rounded-2xl border-2 border-line bg-paper px-4 text-lg focus:border-forest focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
         />
@@ -75,8 +82,22 @@ export default function Search() {
         </div>
       </div>
 
+      {recent.length > 0 && <section className="pp-panel">
+        <h2>{t('product.recent')}</h2>
+        <div className="pp-actions">
+          {recent.map((term) => <button key={term} type="button" className="pp-button wrap-anywhere" onClick={() => run(term)}>{term}</button>)}
+          <button type="button" className="pp-button" onClick={() => { clearSearches(country); setRecent([]) }}>{t('product.clear')}</button>
+        </div>
+      </section>}
+
       {submitted !== null && (
-        <div className="mt-6" aria-live="polite">
+        <section className="mt-6">
+          <label className="flex min-h-12 items-center gap-2">
+            <input className="size-5" type="checkbox" checked={roadOnly} onChange={(e) =>
+              setParams(e.target.checked ? { q: submitted, road: '1' } : { q: submitted })} />
+            {t('product.roadFilter')}
+          </label>
+          <p className="mb-3" role="status">{t('product.matches', { count: results.length })}</p>
           {results.length === 0 ? (
             <p className="rounded-2xl border border-line bg-paper p-4">{t('search.noResults')}</p>
           ) : (
@@ -85,6 +106,7 @@ export default function Search() {
                 <li key={r.id}>
                   <Link
                     to={`/record/${r.id}`}
+                    state={{ search: params.toString() }}
                     className="flex items-center gap-3 min-h-[76px] rounded-2xl border border-line bg-paper p-4 shadow-md transition hover:border-forest hover:shadow-lg focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
                   >
                     <span className="flex-1">
@@ -99,7 +121,7 @@ export default function Search() {
               ))}
             </ul>
           )}
-        </div>
+        </section>
       )}
 
       <p className="mt-8 text-sm text-ink/70">{t('search.sampleNote')}</p>

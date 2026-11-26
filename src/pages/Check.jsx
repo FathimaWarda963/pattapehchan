@@ -1,53 +1,64 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, CheckCircle2, RotateCcw } from 'lucide-react'
-import { getSaved, save } from '../storage'
-
-const ids = ['seller', 'deed', 'boundaries', 'road', 'history', 'verify', 'forgery', 'legal', 'lawyer']
-
-const storageKey = (country) => `pp-check-${country}`
-
-const load = (country) => {
-  try {
-    const parsed = JSON.parse(getSaved(storageKey(country)) || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
+import { getSaved } from '../storage'
+import { checkItems as ids, getProgress, saveProgress } from '../data/activity'
+import { getRecord } from '../data/records'
+import { ReadAloud } from '../components/Guidance'
 
 export default function Check() {
-  const { t } = useTranslation()
   const country = getSaved('pp-country')
-  const [done, setDone] = useState(() => load(country))
-
+  const [params, setParams] = useSearchParams()
   if (!country) return <Navigate to="/" replace />
+  const record = getRecord(country, params.get('record'))
+  const guided = params.get('guided') === '1'
+  const setGuided = () => {
+    const next = new URLSearchParams(params)
+    if (guided) next.delete('guided')
+    else next.set('guided', '1')
+    setParams(next, { replace: true })
+  }
+  return <Checklist key={country + (record?.id || '')} country={country} record={record} missing={params.has('record') && !record}
+    guided={guided} setGuided={setGuided} preferred={params.get('item')} />
+}
+
+function Checklist({ country, record, missing, guided, setGuided, preferred }) {
+  const { t } = useTranslation()
+  const [done, setDone] = useState(() => getProgress(country, record?.id))
+  const [current, setCurrent] = useState(null)
+  const next = ids.find((id) => !done.includes(id)) || ids.at(-1)
+  const index = ids.indexOf(current || (ids.includes(preferred) ? preferred : next))
+  const visible = guided ? [ids[index]] : ids
 
   const toggle = (id) => {
+    if (guided) setCurrent(id)
     const next = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
     setDone(next)
-    save(storageKey(country), JSON.stringify(next))
+    saveProgress(country, record?.id, next)
   }
 
   const reset = () => {
+    setCurrent(null)
     setDone([])
-    save(storageKey(country), '[]')
+    saveProgress(country, record?.id, [])
   }
 
   const percent = Math.round((done.length / ids.length) * 100)
 
   return (
-    <div>
+    <div className={guided ? 'pp-guided' : undefined}>
       <h1 className="font-display text-3xl font-bold text-forest">{t('home.check.title')}</h1>
 
-      {country !== 'lk' ? (
-        <p className="mt-4 rounded-2xl border border-line bg-paper p-4 text-ink/90">
-          {t('check.pkNotice')}
-        </p>
-      ) : (
+      {missing && <p role="status" className="pp-panel">{t('record.notFound')}</p>}
+      {record && <Link className="pp-link block mt-3" to={'/record/' + record.id}><bdi>{record.plotNumber} · {record.ownerName}</bdi></Link>}
         <>
-          <p className="mt-3 text-lg text-ink/80">{t('check.intro')}</p>
+          <p className="pp-intro">{t(country === 'lk' ? 'check.intro' : 'product.generalChecklist')}</p>
+          <div className="pp-actions">
+            <button className="pp-button" type="button" aria-pressed={guided} onClick={setGuided}>{t('product.oneAtTime')}</button>
+            <ReadAloud key={guided ? index : 'all'} text={[t('product.generalChecklist'), ...visible.map((id) =>
+              t('check.items.' + id + '.title'))]} />
+          </div>
 
           <div className="mt-5">
             <p className="font-semibold text-forest" aria-live="polite">
@@ -55,6 +66,7 @@ export default function Check() {
             </p>
             <div
               role="progressbar"
+              aria-label={t('home.check.title')}
               aria-valuemin={0}
               aria-valuemax={ids.length}
               aria-valuenow={done.length}
@@ -68,17 +80,19 @@ export default function Check() {
           </div>
 
           <ol className="mt-6 grid gap-3">
-            {ids.map((id, i) => {
+            {visible.map((id) => {
+              const i = ids.indexOf(id)
               const checked = done.includes(id)
               return (
                 <li
                   key={id}
+                  id={id}
                   className={
                     'rounded-2xl border bg-paper p-4 shadow-md ' +
                     (checked ? 'border-forest' : 'border-line')
                   }
                 >
-                  <label className="flex min-h-[44px] cursor-pointer items-start gap-4">
+                  <label className={'flex cursor-pointer items-start gap-4 ' + (guided ? 'min-h-16' : 'min-h-11')}>
                     <input
                       type="checkbox"
                       checked={checked}
@@ -99,12 +113,18 @@ export default function Check() {
                       />
                       {t('check.details')}
                     </summary>
-                    <p className="pb-2 text-ink/90">{t(`check.items.${id}.detail`)}</p>
+                    <p className="pb-2 text-ink/90">{t(country === 'pk' ? 'product.checkAdvice.' + id : `check.items.${id}.detail`)}</p>
                   </details>
                 </li>
               )
             })}
           </ol>
+          {guided && <div className="pp-actions">
+            <button className="pp-button" type="button" disabled={index === 0} onClick={() => setCurrent(ids[index - 1])}>{t('back')}</button>
+            <button className="pp-button pp-primary" type="button" disabled={index === ids.length - 1}
+              onClick={() => setCurrent(ids[index + 1])}>{t('product.nextStep')}</button>
+            <p role="status">{t('product.tourStep', { step: index + 1, total: ids.length })}</p>
+          </div>}
 
           {done.length === ids.length && (
             <p className="mt-6 flex gap-3 rounded-2xl border border-forest bg-paper p-4 font-semibold text-forest">
@@ -127,7 +147,6 @@ export default function Check() {
             {t('check.disclaimer')}
           </p>
         </>
-      )}
     </div>
   )
 }

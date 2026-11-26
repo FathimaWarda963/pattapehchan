@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { save } from '../storage'
@@ -16,6 +16,7 @@ const countries = [
 export default function CountryStep() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [audioOn] = useState(() => loadSettings().audio)
   const [active, setActive] = useState(-1)
   const dir = i18n.language === 'ur' ? 'rtl' : 'ltr'
@@ -45,7 +46,7 @@ export default function CountryStep() {
           <div className="w-full">
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(state?.fromHome ? '/home' : '/')}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
             >
               <ArrowLeft className="rtl:rotate-180" size={22} aria-hidden="true" />

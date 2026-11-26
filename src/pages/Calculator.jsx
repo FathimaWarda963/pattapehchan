@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight, Minus, Plus, AlertTriangle, RotateCcw } from 'lucide-react'
@@ -6,6 +6,7 @@ import { getSaved } from '../storage'
 import Stepper from '../components/Stepper'
 import { lawsByCountry, laws } from '../data/inheritance/rulesets'
 import { toNumber, show } from '../data/inheritance/engine'
+import { HelpLink, ReadAloud } from '../components/Guidance'
 
 const initial = {
   spouse: null,
@@ -101,6 +102,34 @@ const ready = (law, f) => {
 }
 
 const fmt = (n) => Number(n.toFixed(2)).toLocaleString('en-US')
+const areaNumber = (value) => {
+  const normalized = value.trim().replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15)).replace(/[٫,]/g, '.')
+  return /^\d+(?:\.\d+)?$|^\.\d+$/.test(normalized) ? Number(normalized) : NaN
+}
+
+function FamilyTree({ rows }) {
+  const { t } = useTranslation()
+  const [selected, setSelected] = useState(null)
+  const person = rows.find((row) => row.id === selected)
+  return <section className="pp-panel">
+    <h2>{t('product.familyTree')}</h2>
+    <p className="my-3">{t('product.treeIntro')}</p>
+    <div className="mx-auto max-w-64 rounded-xl bg-forest p-3 text-center font-bold text-white">{t('product.estate')}</div>
+    <div className="mx-auto h-5 w-px bg-forest" aria-hidden="true" />
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 border-t border-forest pt-3">
+      {rows.map((row) => <li key={row.id}>
+        <button type="button" className={'pp-button w-full flex-col ' + (selected === row.id ? 'pp-primary' : '')}
+          aria-pressed={selected === row.id} onClick={() => setSelected(row.id)}>
+          {t('calc.people.' + row.id)}{row.count > 1 && <bdi>× {row.count}</bdi>}
+          <bdi>{fmt(toNumber(row.total) * 100)}%</bdi>
+        </button>
+      </li>)}
+    </ul>
+    <div role="status" className="mt-3">
+      {person && <p>{t('calc.r.' + person.reason, person.params)}</p>}
+    </div>
+  </section>
+}
 
 function Notice({ children }) {
   return (
@@ -157,7 +186,7 @@ function Result({ lawId, form, size, country }) {
   }
 
   const unit = t(`calc.units.${country}`)
-  const sizeNum = parseFloat(String(size).replace(',', '.'))
+  const sizeNum = areaNumber(size)
   const hasSize = Number.isFinite(sizeNum) && sizeNum > 0
 
   return (
@@ -167,6 +196,12 @@ function Result({ lawId, form, size, country }) {
           {t('calc.draft')}
         </p>
       )}
+      <FamilyTree rows={result.rows} />
+      <div className="pp-actions">
+        <HelpLink term="share">{t('product.terms.share.title')}</HelpLink>
+        <ReadAloud text={[t('calc.draft'), ...result.rows.map((row) =>
+          t('calc.people.' + row.id) + '. ' + t('calc.r.' + row.reason, row.params))]} />
+      </div>
 
       <ul className="mt-5 grid gap-4">
         {result.rows.map((r) => {
@@ -220,12 +255,16 @@ export default function Calculator() {
   const [lawId, setLawId] = useState(null)
   const [form, setForm] = useState(initial)
   const [size, setSize] = useState('')
+  const heading = useRef(null)
+  const started = useRef(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (started.current) heading.current?.focus({ preventScroll: true })
+    started.current = true
   }, [step])
 
-  if (!country) return <Navigate to="/" replace />
+  if (!lawsByCountry[country]) return <Navigate to="/" replace />
 
   const law = lawId ? laws[lawId] : null
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
@@ -233,12 +272,20 @@ export default function Calculator() {
     { value: true, label: t('calc.yes') },
     { value: false, label: t('calc.no') },
   ]
-  const labels = [t('calc.stepLaw'), t('calc.stepFamily'), t('calc.stepResult')]
+  const labels = [t('calc.stepLaw'), t('calc.stepFamily'), t('product.reviewAnswers'), t('calc.stepResult')]
+  const area = areaNumber(size)
+  const validArea = !size.trim() || (Number.isFinite(area) && area > 0)
+  const answers = law?.form === 'spouseChildren'
+    ? [['spouse', form.spouse], ['children', form.children], ['childDied', form.childDied],
+      ...(form.children === 0 && form.spouse ? [['otherRelatives', form.otherRelatives]] : [])]
+    : [['gender', form.gender], form.gender === 'female' ? ['husband', form.husband] : ['wives', form.wives],
+      ['sons', form.sons], ['daughters', form.daughters], ['father', form.father], ['mother', form.mother], ['childDied', form.childDied],
+      ...(form.sons === 0 ? [['siblings', form.siblings]] : [])]
 
   const chooseLaw = (id) => {
     setLawId(id)
     setForm(initial)
-    setStep(laws[id].form ? 2 : 3)
+    setStep(laws[id].form ? 2 : 4)
   }
   const restart = () => {
     setLawId(null)
@@ -246,7 +293,7 @@ export default function Calculator() {
     setSize('')
     setStep(1)
   }
-  const goBack = () => setStep(step === 3 && !law.form ? 1 : step - 1)
+  const goBack = () => setStep(step === 4 && !law.form ? 1 : step - 1)
 
   const backButton = (
     <button
@@ -260,11 +307,12 @@ export default function Calculator() {
 
   return (
     <div>
-      <Stepper step={step} labels={labels} />
+      <Stepper step={step === 4 && !law.form ? 2 : step}
+        labels={step === 4 && !law.form ? [t('calc.stepLaw'), t('calc.stepResult')] : labels} />
 
       {step === 1 && (
         <section>
-          <h1 className="font-display mt-6 text-3xl font-bold text-forest">{t('calc.lawTitle')}</h1>
+          <h1 ref={heading} tabIndex={-1} className="pp-title mt-6">{t('calc.lawTitle')}</h1>
           <p className="mt-3 text-ink/80">{t('calc.lawHint')}</p>
           <ul className="mt-6 grid gap-3">
             {lawsByCountry[country].map((id) => (
@@ -290,7 +338,7 @@ export default function Calculator() {
 
       {step === 2 && law && (
         <section>
-          <h1 className="font-display mt-6 text-3xl font-bold text-forest">{t('calc.familyTitle')}</h1>
+          <h1 ref={heading} tabIndex={-1} className="pp-title mt-6">{t('calc.familyTitle')}</h1>
           <p className="mt-2 text-ink/80">{t('calc.familyHint')}</p>
 
           {law.form === 'spouseChildren' && (
@@ -346,27 +394,52 @@ export default function Calculator() {
               type="text"
               inputMode="decimal"
               value={size}
+              aria-invalid={!validArea}
+              aria-describedby={validArea ? 'size-hint' : 'size-hint size-error'}
               onChange={(e) => setSize(e.target.value)}
               className="mt-2 w-full min-h-[56px] rounded-2xl border-2 border-line bg-paper px-4 text-lg focus:border-forest focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
             />
-            <p className="mt-2 text-sm text-ink/70">{t('calc.size.hint')}</p>
+            <p id="size-hint" className="mt-2 text-sm text-ink/70">{t('calc.size.hint')}</p>
+            {!validArea && <p id="size-error" role="status" className="mt-2 font-semibold">{t('product.areaError')}</p>}
           </div>
 
           <button
             type="button"
-            disabled={!ready(law, form)}
+            disabled={!ready(law, form) || !validArea}
             onClick={() => setStep(3)}
             className="mt-8 min-h-[56px] w-full rounded-2xl bg-forest px-4 text-lg font-semibold text-white shadow-md transition active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-ink/30 disabled:shadow-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
             {t('calc.continue')}
           </button>
+          {!ready(law, form) && <p className="mt-2">{t('product.requiredAnswers')}</p>}
           {backButton}
         </section>
       )}
 
-      {step === 3 && law && (
+      {step === 3 && law && <section>
+        <h1 ref={heading} tabIndex={-1} className="pp-title mt-6">{t('product.reviewAnswers')}</h1>
+        <div className="pp-panel">
+          <h2>{t('calc.laws.' + lawId + '.title')}</h2>
+          <dl className="mt-3 grid gap-2">
+            {answers.map(([field, value]) => <div key={field} className="flex flex-wrap justify-between gap-2 border-b border-line py-2">
+              <dt>{t('calc.q.' + field)}</dt>
+              <dd className="font-semibold">{typeof value === 'boolean' ? t(value ? 'calc.yes' : 'calc.no')
+                : field === 'gender' ? t('calc.gender.' + value) : value}</dd>
+            </div>)}
+            {!!size.trim() && <div className="flex flex-wrap justify-between gap-2 py-2">
+              <dt>{t('calc.size.label')}</dt><dd>{fmt(area)} {t('calc.units.' + country)}</dd>
+            </div>}
+          </dl>
+        </div>
+        <div className="pp-actions"><button className="pp-button pp-primary" type="button" onClick={() => setStep(4)}>
+          {t('calc.stepResult')}
+        </button></div>
+        {backButton}
+      </section>}
+
+      {step === 4 && law && (
         <section>
-          <h1 className="font-display mt-6 text-3xl font-bold text-forest">{t('calc.resultTitle')}</h1>
+          <h1 ref={heading} tabIndex={-1} className="pp-title mt-6">{t('calc.resultTitle')}</h1>
           <Result lawId={lawId} form={form} size={size} country={country} />
           {backButton}
           <button

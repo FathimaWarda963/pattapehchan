@@ -9,6 +9,8 @@ const FALLBACK_LANG = { en: 'en-US', ur: 'ur-PK', si: 'si-LK', ta: 'ta-IN' }
 
 let session = 0 // changes every time audio is stopped, so old callbacks are ignored
 let current = null // the clip playing right now
+let cancelClip = null
+let notifyStop = null
 
 const base = (tag) => (tag || '').toLowerCase().replace('_', '-').split('-')[0]
 const voiceFor = (lang) => (synth ? synth.getVoices().find((v) => base(v.lang) === lang) : undefined)
@@ -59,12 +61,10 @@ const toChunks = (pieces) => {
 
 export function stopAll() {
   session += 1
-  if (current) {
-    current.onended = null
-    current.onerror = null
-    current.pause()
-    current = null
-  }
+  cancelClip?.()
+  const stopped = notifyStop
+  notifyStop = null
+  stopped?.()
   if (synth) synth.cancel()
 }
 
@@ -78,8 +78,17 @@ function playClip(url, rate) {
     const finish = (ok) => {
       if (settled) return
       settled = true
-      if (current === a) current = null
+      a.onended = null
+      a.onerror = null
+      if (current === a) {
+        current = null
+        cancelClip = null
+      }
       resolve(ok)
+    }
+    cancelClip = () => {
+      a.pause()
+      finish(false)
     }
     a.onended = () => finish(true)
     a.onerror = () => finish(false)
@@ -107,9 +116,10 @@ function speakChunk(text, lang, rate) {
 // Reads the pieces aloud, one sentence at a time. For each sentence it plays the
 // prepared clip if there is one, and otherwise uses the phone's voice.
 // clipUrl (optional) is a recording of the whole text, tried first.
-export function listen({ clipUrl, pieces, lang, rate = 1, onEnd, onProblem }) {
+export function listen({ clipUrl, pieces, lang, rate = 1, onEnd, onProblem, onStop }) {
   stopAll()
   const my = session
+  notifyStop = onStop ?? null
   const live = () => session === my
   const chunks = toChunks(pieces)
 
@@ -118,6 +128,7 @@ export function listen({ clipUrl, pieces, lang, rate = 1, onEnd, onProblem }) {
       const ok = await playClip(clipUrl, rate)
       if (!live()) return
       if (ok) {
+        notifyStop = null
         onEnd()
         return
       }
@@ -149,9 +160,13 @@ export function listen({ clipUrl, pieces, lang, rate = 1, onEnd, onProblem }) {
     }
 
     if (!live()) return
+    notifyStop = null
     if (problem) onProblem(problem)
     else onEnd()
   })()
+  return () => {
+    if (live()) stopAll()
+  }
 }
 
 // Says one phrase, then runs `then`. It still runs `then` if nothing can be spoken.
@@ -170,19 +185,18 @@ export function speakThen({ clipUrl, text, lang, rate = 0.9, then }) {
 
 // Tells us whether this device has a voice for the language
 export function useVoiceStatus(lang) {
-  const [status, setStatus] = useState('checking')
+  const [status, setStatus] = useState(synth ? 'checking' : 'unsupported')
   useEffect(() => {
-    if (!synth) {
-      setStatus('unsupported')
-      return undefined
-    }
+    if (!synth) return undefined
     const check = () => {
       const voices = synth.getVoices()
       if (voices.length === 0) return false
       setStatus(voices.some((v) => base(v.lang) === lang) ? 'yes' : 'no')
       return true
     }
-    if (!check()) setStatus('checking')
+    const initialCheck = setTimeout(() => {
+      if (!check()) setStatus('checking')
+    }, 0)
     const onChange = () => check()
     synth.addEventListener('voiceschanged', onChange)
     const timer = setTimeout(() => {
@@ -190,6 +204,7 @@ export function useVoiceStatus(lang) {
     }, 1500)
     return () => {
       synth.removeEventListener('voiceschanged', onChange)
+      clearTimeout(initialCheck)
       clearTimeout(timer)
     }
   }, [lang])

@@ -3,10 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
-  Search,
-  ShieldCheck,
-  Calculator,
-  ClipboardList,
   Globe,
   HelpCircle,
   Settings as GearIcon,
@@ -17,6 +13,7 @@ import { loadSettings, saveSettings, applySettings } from '../settings'
 import { collectText, listen } from '../audio'
 import Logo from '../components/Logo'
 import AudioMenu from '../components/AudioMenu'
+import { ReadAloud } from '../components/Guidance'
 
 function Row({ Icon, title, body }) {
   return (
@@ -39,6 +36,9 @@ export default function Welcome() {
   const navigate = useNavigate()
   const [s, setS] = useState(loadSettings)
   const [active, setActive] = useState(-1)
+  const [slide, setSlide] = useState(0)
+  const tour = ['find', 'check', 'inherit', 'track']
+  const tourTask = 'home.' + tour[slide]
   const content = useRef(null)
   const dir = i18n.language === 'ur' ? 'rtl' : 'ltr'
 
@@ -98,6 +98,7 @@ export default function Welcome() {
           </div>
           <h1 className="font-display mt-6 text-3xl font-bold text-forest">{t('welcome.title')}</h1>
           <p className="mt-3 text-lg text-ink/90">{t('welcome.intro')}</p>
+          <button className="pp-button mt-4" type="button" onClick={go}>{t('product.skip')}</button>
 
           <section className={card} aria-labelledby="size-title">
             <h2 id="size-title" className="text-xl font-bold text-forest">
@@ -145,12 +146,18 @@ export default function Welcome() {
             <h2 id="what-title" className="text-xl font-bold text-forest">
               {t('welcome.whatTitle')}
             </h2>
-            <ul className="mt-4 grid gap-5">
-              <Row Icon={Search} title={t('home.find.title')} body={t('home.find.desc')} />
-              <Row Icon={ShieldCheck} title={t('home.check.title')} body={t('home.check.desc')} />
-              <Row Icon={Calculator} title={t('home.inherit.title')} body={t('home.inherit.desc')} />
-              <Row Icon={ClipboardList} title={t('home.track.title')} body={t('home.track.desc')} />
-            </ul>
+            <div className="mt-3">
+              <p role="status">{t('product.tourStep', { step: slide + 1, total: tour.length })}</p>
+              <h3 className="text-lg font-bold text-forest">{t(tourTask + '.title')}</h3>
+              <p className="my-2">{t(tourTask + '.desc')}</p>
+              <ReadAloud key={slide} text={[t(tourTask + '.title'), t(tourTask + '.desc')]} />
+              <div className="pp-actions">
+                <button type="button" className="pp-button" disabled={slide === 0} onClick={() => setSlide(slide - 1)}>{t('back')}</button>
+                <button type="button" className="pp-button" onClick={() => slide === tour.length - 1 ? go() : setSlide(slide + 1)}>
+                  {t(slide === tour.length - 1 ? 'welcome.start' : 'product.nextStep')}
+                </button>
+              </div>
+            </div>
           </section>
 
           <section className={card} aria-labelledby="move-title">

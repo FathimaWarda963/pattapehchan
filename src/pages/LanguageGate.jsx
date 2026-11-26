@@ -32,7 +32,6 @@ export default function LanguageGate() {
     text: l.name,
     hint: l.hold,
     lang: l.code,
-    clip: `/audio/gate/${l.code}.mp3`,
     onChoose: () => {
       pick(l.code)
       speakThen({ text: l.chosen, lang: l.code, then: go })

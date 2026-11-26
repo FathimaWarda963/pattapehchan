@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PK-001", "ownerName": "A. Khan", "plotNumber": "Plot 24", "deedNumber": "DEMO-PK-204",
+    "place": "Example Village, Demo District", "perches": 18,
+    "boundaries": {"north": {"type": "road", "name": "Demo Road"}, "east": {"type": "land", "name": "Plot 25"}, "south": {"type": "field", "name": "Sample field"}, "west": {"type": "land", "name": "Plot 23"}},
+    "history": [{"year": 2014, "type": "sale", "from": "N. Ali", "to": "A. Khan"}]
+  },
+  {
+    "id": "PK-002", "ownerName": "S. Ahmed", "plotNumber": "Plot 31", "deedNumber": "",
+    "place": "Example Village, Demo District", "perches": 25,
+    "boundaries": {"north": {"type": "land", "name": "Plot 30"}, "east": {"type": "field", "name": "Sample field"}, "south": {"type": "land", "name": "Plot 32"}},
+    "history": [{"year": 2012, "type": "sale", "from": "R. Malik", "to": "H. Ahmed"}, {"year": 2017, "type": "mortgage", "to": "Sample Lender"}]
+  }
+]

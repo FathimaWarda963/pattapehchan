@@ -86,7 +86,7 @@ export default function Settings() {
 
       <Switch
         label={t('settings.audio')}
-        description={t('settings.audioDesc')}
+        description={t('product.audioSettings')}
         checked={settings.audio}
         onChange={(v) => update({ audio: v })}
         onText={t('settings.on')}

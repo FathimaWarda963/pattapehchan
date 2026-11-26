@@ -126,7 +126,7 @@ export default function AudioMenu({ options, onActive, announce, gate = false, c
         onClick={click}
         onKeyDown={key}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex h-full min-h-[240px] w-full touch-manipulation select-none flex-col items-center justify-center gap-4 rounded-3xl border-4 border-forest bg-forest px-1 text-white shadow-xl transition [-webkit-touch-callout:none] active:bg-forest-dark focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        className="flex min-h-32 w-full touch-manipulation select-none flex-col items-center justify-center gap-3 rounded-2xl border-4 border-forest bg-forest px-1 py-3 text-white shadow-md focus-visible:outline-gold"
       >
         <Volume2 size={48} aria-hidden="true" />
         {gate ? (
@@ -140,6 +140,9 @@ export default function AudioMenu({ options, onActive, announce, gate = false, c
         ) : (
           <span className="text-base font-bold">{t('spoken.listen')}</span>
         )}
+      </button>
+      <button type="button" className="pp-button mt-2 w-full px-1 text-sm wrap-anywhere" disabled={index < 0} onClick={choose}>
+        {t('product.select')}
       </button>
 
       {problem && (

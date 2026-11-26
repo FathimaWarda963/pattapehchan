@@ -1,10 +1,13 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { getSaved } from '../storage'
-import { getRecord } from '../data/records'
+import { directions, getRecord, roadSides } from '../data/records'
+import { bookmarks, toggleBookmark } from '../data/activity'
+import { HelpLink } from '../components/Guidance'
+import { RecordAssistant } from './RecordTools'
 
-const directions = ['north', 'east', 'south', 'west']
 const SQFT_PER_PERCH = 272.25
 
 function Card({ title, children }) {
@@ -18,15 +21,17 @@ function Card({ title, children }) {
 
 export default function RecordResult() {
   const { id } = useParams()
+  const { state } = useLocation()
   const { t } = useTranslation()
   const country = getSaved('pp-country')
+  const [saved, setSaved] = useState(() => bookmarks(country))
 
   if (!country) return <Navigate to="/" replace />
   const record = getRecord(country, id)
 
   const back = (
     <Link
-      to="/search"
+      to={state?.search ? '/search?' + state.search : '/search'}
       className="inline-flex items-center gap-2 min-h-[44px] rounded-lg px-1 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
     >
       <ArrowLeft className="rtl:rotate-180" size={22} aria-hidden="true" />
@@ -44,10 +49,7 @@ export default function RecordResult() {
   }
 
   const sqft = Math.round(record.perches * SQFT_PER_PERCH).toLocaleString('en-US')
-  const roadSides = directions
-    .filter((d) => record.boundaries[d].type === 'road')
-    .map((d) => t('record.' + d))
-  const hasOpenDispute = record.history.some((h) => h.type === 'dispute' && h.open)
+  const roads = roadSides(record).map((d) => t('record.' + d))
 
   return (
     <div>
@@ -55,10 +57,17 @@ export default function RecordResult() {
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-bold text-forest">{record.ownerName}</h1>
-        <span className="rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-ink">
+        <span className="rounded-full border border-rose-line bg-rose-soft px-3 py-1 text-sm font-semibold text-rose-deep">
           {t('record.sample')}
         </span>
       </div>
+
+      <div className="pp-actions">
+        <button type="button" className="pp-button" aria-pressed={saved.includes(id)}
+          onClick={() => setSaved(toggleBookmark(country, id))}>{t(saved.includes(id) ? 'product.removeBookmark' : 'product.bookmark')}</button>
+        <Link className="pp-button" to={'/compare?a=' + id}>{t('product.compare')}</Link>
+      </div>
+      <RecordAssistant record={record} country={country} />
 
       <Card title={t('record.deed')}>
         <dl className="grid gap-3">
@@ -67,8 +76,8 @@ export default function RecordResult() {
             <dd className="text-lg font-semibold">{record.plotNumber}</dd>
           </div>
           <div>
-            <dt className="text-sm text-ink/70">{t('record.deed')}</dt>
-            <dd className="text-lg font-semibold">{record.deedNumber}</dd>
+            <dt className="text-sm text-ink/70"><HelpLink term="deed">{t('record.deed')}</HelpLink></dt>
+            <dd className="text-lg font-semibold">{record.deedNumber || t('product.missingValue')}</dd>
           </div>
           <div>
             <dt className="text-sm text-ink/70">{t('record.place')}</dt>
@@ -84,25 +93,29 @@ export default function RecordResult() {
       </Card>
 
       <Card title={t('record.boundaries')}>
-        <ul className="grid gap-3">
+        <p className="mb-3">{t('product.boundaryDiagram')}</p>
+        <ul className="pp-boundaries" dir="ltr">
           {directions.map((d) => (
-            <li key={d} className="flex items-baseline gap-3">
-              <span className="w-24 shrink-0 font-bold text-forest">{t('record.' + d)}</span>
+            <li key={d} data-side={d} dir="auto" className="rounded-lg border border-line bg-cream p-2 wrap-anywhere">
+              <strong className="block text-forest">{t('record.' + d)}</strong>
               <span>
-                {t('record.' + record.boundaries[d].type)}: {record.boundaries[d].name}
+                {record.boundaries[d]?.name
+                  ? t('record.' + record.boundaries[d].type) + ' · ' + record.boundaries[d].name
+                  : t('product.missingValue')}
               </span>
             </li>
           ))}
         </ul>
         <p className="mt-4 rounded-xl bg-cream p-3 font-semibold">
           <span className="text-forest">{t('record.roadAccess')}: </span>
-          {roadSides.length > 0
-            ? t('record.roadOn', { sides: roadSides.join(', ') })
+          {roads.length > 0
+            ? t('record.roadOn', { sides: roads.join(', ') })
             : t('record.noRoad')}
         </p>
       </Card>
 
       <Card title={t('record.history')}>
+        <p className="mb-3">{t('product.ownershipNote')}</p>
         <ol className="ms-2 border-s-2 border-line">
           {record.history.map((h, i) => (
             <li key={i} className="relative ps-6 pb-6 last:pb-0">
@@ -134,20 +147,6 @@ export default function RecordResult() {
             </li>
           ))}
         </ol>
-      </Card>
-
-      <Card title={t('record.attention')}>
-        {hasOpenDispute ? (
-          <p className="flex gap-3 text-red-900">
-            <AlertTriangle className="shrink-0" size={24} aria-hidden="true" />
-            <span className="font-semibold">{t('record.attentionOpen')}</span>
-          </p>
-        ) : (
-          <p className="flex gap-3">
-            <CheckCircle2 className="shrink-0 text-forest" size={24} aria-hidden="true" />
-            <span>{t('record.allClear')}</span>
-          </p>
-        )}
       </Card>
 
       <p className="mt-6 rounded-2xl border border-line bg-paper p-4 text-sm text-ink/80">

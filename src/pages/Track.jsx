@@ -1,24 +1,28 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, Clock, Circle, AlertTriangle } from 'lucide-react'
 import applications from '../data/applications.json'
+import { ReadAloud } from '../components/Guidance'
 
 const stages = ['received', 'review', 'verified', 'complete']
 const examples = ['PP-1001', 'PP-1002', 'PP-1003']
 
 export default function Track() {
   const { t, i18n } = useTranslation()
-  const [query, setQuery] = useState('')
-  const [submitted, setSubmitted] = useState(null)
+  const [params, setParams] = useSearchParams()
+  const submitted = params.get('id')
+  const [draft, setDraft] = useState(null)
+  const query = draft ?? submitted ?? ''
 
   const run = (value) => {
-    setQuery(value)
-    setSubmitted(value)
+    setDraft(null)
+    setParams({ id: value.trim().toUpperCase() })
   }
 
   const onSubmit = (e) => {
     e.preventDefault()
-    if (query.trim()) setSubmitted(query)
+    if (query.trim()) run(query)
   }
 
   const app =
@@ -30,6 +34,7 @@ export default function Track() {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
+        timeZone: 'UTC',
       })
     } catch {
       return iso
@@ -45,7 +50,7 @@ export default function Track() {
   return (
     <div>
       <h1 className="font-display text-3xl font-bold text-forest">{t('home.track.title')}</h1>
-      <p className="mt-3 text-lg text-ink/80">{t('track.intro')}</p>
+      <p className="pp-intro">{t('product.trackerDemo')}</p>
 
       <form onSubmit={onSubmit} className="mt-6">
         <label htmlFor="appId" className="block text-lg font-semibold text-forest">
@@ -56,7 +61,7 @@ export default function Track() {
           type="text"
           dir="ltr"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           placeholder={t('track.placeholder')}
           autoComplete="off"
           autoCapitalize="characters"
@@ -81,7 +86,7 @@ export default function Track() {
               onClick={() => run(ex)}
               className="min-h-[44px] rounded-full border border-line bg-paper px-4 font-semibold text-forest hover:border-forest focus-visible:outline-4 focus-visible:outline-forest"
             >
-              {ex}
+              <bdi>{ex}</bdi> · {t('product.trackerExamples.' + ex)}
             </button>
           ))}
         </div>
@@ -101,6 +106,11 @@ export default function Track() {
                   {t('track.sample')}
                 </span>
               </div>
+              <p className="mt-4 font-semibold">
+                {t(app.actionNeeded ? 'product.trackerAction' : app.stage === stages.length ? 'product.trackerComplete' : 'product.trackerWait')}
+              </p>
+              <ReadAloud text={[t('product.trackerDemo'), t(app.actionNeeded ? 'product.trackerAction' :
+                app.stage === stages.length ? 'product.trackerComplete' : 'product.trackerWait')]} />
               <p className="mt-1 text-ink/80">{t(`track.type.${app.type}`)}</p>
 
               {app.actionNeeded && (
