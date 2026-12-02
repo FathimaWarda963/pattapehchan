@@ -19,6 +19,7 @@
     "place": "Location",
     "extent": "Size",
     "perches": "perches",
+    "marla": "marla",
     "sqft": "sq ft",
     "boundaries": "Boundaries",
     "north": "North",

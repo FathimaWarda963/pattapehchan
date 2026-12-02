@@ -51,6 +51,13 @@
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; }
 }
 
+@media print {
+  header, nav.pp-bottom, .pp-actions { display: none !important; }
+  body { background: #fff; }
+  .pp-main { max-width: none; padding: 0; }
+  .pp-panel, section { break-inside: avoid; }
+}
+
 @layer base {
   body {
     @apply bg-cream text-ink font-sans antialiased;

@@ -39,6 +39,7 @@ function Checklist({ country, record, missing, guided, setGuided, preferred }) {
   }
 
   const reset = () => {
+    if (!window.confirm(t('check.resetConfirm'))) return
     setCurrent(null)
     setDone([])
     saveProgress(country, record?.id, [])
@@ -56,6 +57,7 @@ function Checklist({ country, record, missing, guided, setGuided, preferred }) {
           <p className="pp-intro">{t(country === 'lk' ? 'check.intro' : 'product.generalChecklist')}</p>
           <div className="pp-actions">
             <button className="pp-button" type="button" aria-pressed={guided} onClick={setGuided}>{t('product.oneAtTime')}</button>
+            <Link className="pp-button" to={'/summary' + (record ? '?record=' + record.id : '')}>{t('summary.open')}</Link>
             <ReadAloud key={guided ? index : 'all'} text={[t('product.generalChecklist'), ...visible.map((id) =>
               t('check.items.' + id + '.title'))]} />
           </div>

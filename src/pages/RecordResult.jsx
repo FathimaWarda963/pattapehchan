@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
 import { getSaved } from '../storage'
-import { directions, getRecord, roadSides } from '../data/records'
-import { bookmarks, toggleBookmark } from '../data/activity'
+import { areaUnitKey, directions, getRecord, roadSides } from '../data/records'
+import { bookmarks, rememberRecord, toggleBookmark } from '../data/activity'
 import { HelpLink } from '../components/Guidance'
 import { RecordAssistant } from './RecordTools'
 
@@ -25,6 +25,10 @@ export default function RecordResult() {
   const { t } = useTranslation()
   const country = getSaved('pp-country')
   const [saved, setSaved] = useState(() => bookmarks(country))
+
+  useEffect(() => {
+    if (country && id && getRecord(country, id)) rememberRecord(country, id)
+  }, [country, id])
 
   if (!country) return <Navigate to="/" replace />
   const record = getRecord(country, id)
@@ -49,6 +53,7 @@ export default function RecordResult() {
   }
 
   const sqft = Math.round(record.perches * SQFT_PER_PERCH).toLocaleString('en-US')
+  const unit = t('record.' + areaUnitKey(country))
   const roads = roadSides(record).map((d) => t('record.' + d))
 
   return (
@@ -66,6 +71,7 @@ export default function RecordResult() {
         <button type="button" className="pp-button" aria-pressed={saved.includes(id)}
           onClick={() => setSaved(toggleBookmark(country, id))}>{t(saved.includes(id) ? 'product.removeBookmark' : 'product.bookmark')}</button>
         <Link className="pp-button" to={'/compare?a=' + id}>{t('product.compare')}</Link>
+        <Link className="pp-button" to={'/summary?record=' + id}>{t('summary.open')}</Link>
       </div>
       <RecordAssistant record={record} country={country} />
 
@@ -86,7 +92,7 @@ export default function RecordResult() {
           <div>
             <dt className="text-sm text-ink/70">{t('record.extent')}</dt>
             <dd className="text-lg font-semibold">
-              {record.perches} {t('record.perches')} ({sqft} {t('record.sqft')})
+              {record.perches} {unit} ({sqft} {t('record.sqft')})
             </dd>
           </div>
         </dl>

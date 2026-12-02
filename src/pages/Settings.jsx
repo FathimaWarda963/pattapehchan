@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw, BookOpen } from 'lucide-react'
+import { Download, Upload, RotateCcw, BookOpen, Trash2 } from 'lucide-react'
 import { loadSettings, saveSettings, applySettings, defaults } from '../settings'
+import { clearActivity } from '../data/activity'
+import { importBackup, serializeBackup } from '../data/backup'
 
 function Switch({ label, description, checked, onChange, onText, offText }) {
   return (
@@ -33,6 +35,46 @@ function Switch({ label, description, checked, onChange, onText, offText }) {
 export default function Settings() {
   const { t } = useTranslation()
   const [settings, setSettings] = useState(loadSettings)
+  const [cleared, setCleared] = useState(false)
+  const [backupStatus, setBackupStatus] = useState('')
+  const fileInput = useRef(null)
+
+  const clearSaved = () => {
+    if (!window.confirm(t('settings.clearConfirm'))) return
+    clearActivity()
+    setCleared(true)
+    setBackupStatus('')
+  }
+
+  const exportSaved = () => {
+    const blob = new Blob([serializeBackup()], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'pattapehchan-backup-' + new Date().toISOString().slice(0, 10) + '.json'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    setCleared(false)
+    setBackupStatus(t('settings.exportDone'))
+  }
+
+  const importSaved = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !window.confirm(t('settings.importConfirm'))) return
+    try {
+      const count = importBackup(await file.text())
+      const next = loadSettings()
+      setSettings(next)
+      applySettings(next)
+      setCleared(false)
+      setBackupStatus(t('settings.importDone', { count }))
+    } catch {
+      setBackupStatus(t('settings.importInvalid'))
+    }
+  }
 
   const update = (patch) => {
     const next = { ...settings, ...patch }
@@ -93,6 +135,39 @@ export default function Settings() {
         offText={t('settings.off')}
       />
 
+      <section className="mt-6 rounded-2xl border border-line bg-paper p-5 shadow-md">
+        <h2 className="text-lg font-bold text-forest">{t('settings.dataTitle')}</h2>
+        <p className="mt-1 text-ink/80">{t('settings.dataHint')}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={exportSaved}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line bg-paper px-4 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
+          >
+            <Download size={20} aria-hidden="true" />
+            {t('settings.exportData')}
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line bg-paper px-4 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
+          >
+            <Upload size={20} aria-hidden="true" />
+            {t('settings.importData')}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            onChange={importSaved}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </div>
+        {backupStatus && <p role="status" className="mt-3 font-semibold text-forest">{backupStatus}</p>}
+      </section>
+
       <div className="mt-6 flex flex-wrap gap-3">
         <button
           type="button"
@@ -109,7 +184,16 @@ export default function Settings() {
           <BookOpen size={20} aria-hidden="true" />
           {t('welcome.reopen')}
         </Link>
+        <button
+          type="button"
+          onClick={clearSaved}
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line bg-paper px-4 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
+        >
+          <Trash2 size={20} aria-hidden="true" />
+          {t('settings.clearData')}
+        </button>
       </div>
+      {cleared && <p role="status" className="mt-3 font-semibold text-forest">{t('settings.clearDone')}</p>}
     </div>
   )
 }

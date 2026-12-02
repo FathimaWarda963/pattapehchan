@@ -100,7 +100,7 @@ export default function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   'flex flex-col items-center justify-center gap-1 min-h-[64px] px-1 text-center wrap-anywhere text-sm font-semibold focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-forest ' +
-                  (isActive || (to === '/search' && ['/record/', '/saved', '/compare'].some((path) => pathname.startsWith(path)))
+                  (isActive || (to === '/search' && ['/record/', '/saved', '/compare', '/summary'].some((path) => pathname.startsWith(path)))
                     ? 'text-forest border-t-4 border-forest -mt-px' : 'text-ink/70')
                 }
               >

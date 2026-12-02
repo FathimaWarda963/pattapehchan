@@ -11,7 +11,7 @@
     "saved": "Saved records", "bookmark": "Save record", "removeBookmark": "Remove bookmark",
     "savedEmpty": "No records saved yet. Open a sample record to bookmark it or start a checklist.",
     "localOnly": "Bookmarks and checklist progress are saved in this browser.",
-    "recent": "Recent searches on this device", "clear": "Clear searches", "roadFilter": "Show only records with a road listed",
+    "recentRecords": "Recently viewed records", "recent": "Recent searches on this device", "clear": "Clear searches", "roadFilter": "Show only records with a road listed",
     "matches_one": "{{count}} result", "matches_other": "{{count}} results",
     "compare": "Compare records", "compareIntro": "Choose two fictional records from the selected country to see what differs.",
     "recordNumber": "Record {{number}}", "missingValue": "Not listed", "different": "Different",
@@ -61,6 +61,24 @@
       "roadAccess": "Different road entries call for different access questions. A boundary alone shows no legal right of access.",
       "attention": "Start the checklist with the particular issues found in each sample."
     },
+    "unknownYear": "year not recorded",
+    "evidence": {
+      "disputeOpen": "An open dispute is recorded for {{year}}.",
+      "deedMissing": "The deed number is blank.",
+      "boundariesMissing": "No boundary name is recorded for: {{sides}}.",
+      "roadMissing": "No side is marked as road access.",
+      "mortgageOpen": "Mortgage to {{lender}} in {{year}} has no release recorded.",
+      "historyNoTransfers": "No ownership transfer is recorded, so the chain cannot be checked.",
+      "historyOwnerMismatch": "The last recorded owner is {{recorded}}, but the current owner is {{current}}.",
+      "historyMissingParty": "The transfer in {{year}} is missing a from or to name.",
+      "historyGap": "The transfer in {{year}} starts with {{next}}, but the previous recorded owner was {{previous}}."
+    },
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page could not be shown. Reload the page, or clear saved data if the problem continues.",
+    "reload": "Reload page",
+    "clearSaved": "Clear saved data and reload",
+    "errorClearConfirm": "This removes saved records, checklists, recent searches, and display settings from this browser. Continue?",
+    "goHome": "Go to home",
     "terms": {
       "deed": {"title": "Deed", "body": "A written document recording a transfer or other rights over land. Check its number and details against the official record."},
       "boundaries": {"title": "Boundaries", "body": "The edges of the plot. A survey plan shows where those edges are meant to be."},

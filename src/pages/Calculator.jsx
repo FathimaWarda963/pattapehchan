@@ -275,6 +275,13 @@ export default function Calculator() {
   const labels = [t('calc.stepLaw'), t('calc.stepFamily'), t('product.reviewAnswers'), t('calc.stepResult')]
   const area = areaNumber(size)
   const validArea = !size.trim() || (Number.isFinite(area) && area > 0)
+  const sizeConversions = size.trim() && validArea
+    ? {
+        sqft: Math.round(area * 272.25).toLocaleString('en-US'),
+        acres: Number((area / 160).toFixed(2)).toLocaleString('en-US'),
+        hectares: Number((area * 272.25 * 0.09290304 / 10000).toFixed(3)).toLocaleString('en-US'),
+      }
+    : null
   const answers = law?.form === 'spouseChildren'
     ? [['spouse', form.spouse], ['children', form.children], ['childDied', form.childDied],
       ...(form.children === 0 && form.spouse ? [['otherRelatives', form.otherRelatives]] : [])]
@@ -400,6 +407,9 @@ export default function Calculator() {
               className="mt-2 w-full min-h-[56px] rounded-2xl border-2 border-line bg-paper px-4 text-lg focus:border-forest focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
             />
             <p id="size-hint" className="mt-2 text-sm text-ink/70">{t('calc.size.hint')}</p>
+            {sizeConversions && (
+              <p className="mt-1 text-sm text-ink/70">{t('calc.size.converted', sizeConversions)}</p>
+            )}
             {!validArea && <p id="size-error" role="status" className="mt-2 font-semibold">{t('product.areaError')}</p>}
           </div>
 
