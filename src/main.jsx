@@ -5,13 +5,16 @@ import './i18n'
 import './index.css'
 import { applySettings } from './settings'
 import App from './App.jsx'
+import ErrorBoundary from './components/ErrorBoundary'
 
 applySettings()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 )

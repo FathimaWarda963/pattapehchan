@@ -13,6 +13,7 @@ import Settings from './pages/Settings'
 import Help from './components/Guidance'
 import Guide from './pages/Guide'
 import RecordTools from './pages/RecordTools'
+import Summary from './pages/Summary'
 
 const Calculator = lazy(() => import('./pages/Calculator'))
 const Track = lazy(() => import('./pages/Track'))
@@ -40,6 +41,7 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/search" element={<Search />} />
         <Route path="/record/:id" element={<RecordResult />} />
+        <Route path="/summary" element={<Summary />} />
         <Route path="/check" element={<Check />} />
         <Route path="/calculator" element={<Suspense fallback={<LoadingPage />}><Calculator /></Suspense>} />
         <Route path="/track" element={<Suspense fallback={<LoadingPage />}><Track /></Suspense>} />

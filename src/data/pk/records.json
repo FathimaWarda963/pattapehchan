@@ -10,5 +10,21 @@
     "place": "Example Village, Demo District", "perches": 25,
     "boundaries": {"north": {"type": "land", "name": "Plot 30"}, "east": {"type": "field", "name": "Sample field"}, "south": {"type": "land", "name": "Plot 32"}},
     "history": [{"year": 2012, "type": "sale", "from": "R. Malik", "to": "H. Ahmed"}, {"year": 2017, "type": "mortgage", "to": "Sample Lender"}]
+  },
+  {
+    "id": "PK-003", "ownerName": "M. Raza", "plotNumber": "Plot 42", "deedNumber": "DEMO-PK-342",
+    "place": "Second Example Village, Demo District", "perches": 15.5,
+    "boundaries": {"north": {"type": "road", "name": "Bazaar Road"}, "east": {"type": "land", "name": "Plot 43"}, "south": {"type": "field", "name": "Wheat field"}, "west": {"type": "house", "name": "Plot 41"}},
+    "history": [{"year": 2016, "type": "sale", "from": "N. Iqbal", "to": "M. Raza"}]
+  },
+  {
+    "id": "PK-004", "ownerName": "F. Bibi", "plotNumber": "Plot 8", "deedNumber": "DEMO-PK-118",
+    "place": "Second Example Village, Demo District", "perches": 40,
+    "boundaries": {"north": {"type": "land", "name": "Plot 9"}, "east": {"type": "land"}, "south": {"type": "canal", "name": "Water channel"}, "west": {"type": "land", "name": "Plot 7"}},
+    "history": [
+      {"year": 2005, "type": "inheritance", "from": "B. Bibi", "to": "F. Bibi"},
+      {"year": 2018, "type": "sale", "from": "F. Bibi", "to": "A. Noor"},
+      {"year": 2020, "type": "mortgage", "to": "Sample Bank"}
+    ]
   }
 ]

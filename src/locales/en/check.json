@@ -5,6 +5,7 @@
     "progress": "{{done}} of {{total}} steps done",
     "details": "Why and how",
     "reset": "Start over",
+    "resetConfirm": "This clears all ticks on this checklist. Continue?",
     "allDone": "All steps ticked. You are ready to speak to a lawyer.",
     "disclaimer": "This checklist is a guide, not legal advice. Have a lawyer confirm every step.",
     "items": {

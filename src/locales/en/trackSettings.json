@@ -41,6 +41,17 @@
     "on": "On",
     "off": "Off",
     "preview": "This is how your text will look.",
-    "reset": "Reset to default"
+    "reset": "Reset to default",
+    "dataTitle": "Backup and restore",
+    "dataHint": "Export a copy of saved records and progress, or restore a backup file.",
+    "exportData": "Export saved data",
+    "importData": "Import backup",
+    "exportDone": "Backup file downloaded.",
+    "importDone": "Backup restored: {{count}} saved items.",
+    "importInvalid": "That file is not a valid PattaPehchan backup.",
+    "importConfirm": "This will replace matching saved data with the backup. Continue?",
+    "clearData": "Clear saved records and progress",
+    "clearConfirm": "This removes saved records, checklists, and recent searches from this browser. It cannot be undone.",
+    "clearDone": "Saved records and progress cleared."
   }
 }

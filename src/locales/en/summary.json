@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "open": "Prepare for a lawyer",
+    "title": "Prepare for a lawyer",
+    "checklistTitle": "Checklist summary",
+    "intro": "Print or save this page and take it to a qualified local professional. It uses only this fictional sample and your saved checklist.",
+    "recordTitle": "Record details",
+    "flagsTitle": "What to ask about",
+    "questionsIntro": "Use these questions at your appointment.",
+    "generalQuestion": "Ask the lawyer to confirm the owner, the deed, the boundaries, and any disputes or mortgages in the official record.",
+    "checklistSection": "Your checklist",
+    "done": "Done",
+    "todo": "Still to check",
+    "print": "Print or save as PDF",
+    "backRecord": "Back to record",
+    "backChecklist": "Back to checklist",
+    "noFlags": "No flags were found in this sample. Ask a lawyer to confirm the official record.",
+    "notFound": "Record not found.",
+    "disclaimer": "This summary is based on fictional sample data and is not legal advice.",
+    "flagsCount": "Flags found: {{count}}",
+    "historyCount": "History entries: {{count}}",
+    "timelineTitle": "Ownership history in this sample",
+    "timelineEmpty": "No history entries are recorded.",
+    "preparedOn": "Prepared on {{date}}",
+    "questions": {
+      "dispute": "What is the current status of the recorded dispute, and which documents show how it was resolved?",
+      "deed": "Can you confirm the deed reference and provide a certified copy of the registered deed?",
+      "boundaries": "Can you confirm all four boundaries from the survey plan and identify which side is missing?",
+      "road": "Which route gives access to the plot, and which documents establish a legal right of way?",
+      "mortgage": "Is the mortgage still active, and can you provide the release document if it was paid?",
+      "history": "Can you explain the gap in the ownership history and provide the missing transfer documents?"
+    }
+  }
+}

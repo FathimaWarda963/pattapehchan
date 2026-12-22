@@ -3,8 +3,8 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
 import { getSaved } from '../storage'
-import { getRecords, roadSides, searchRecords } from '../data/records'
-import { clearSearches, recentSearches, rememberSearch } from '../data/activity'
+import { areaUnitKey, getRecord, getRecords, roadSides, searchRecords } from '../data/records'
+import { clearSearches, recentRecords, recentSearches, rememberSearch } from '../data/activity'
 
 export default function Search() {
   const { t } = useTranslation()
@@ -14,6 +14,7 @@ export default function Search() {
   const roadOnly = params.get('road') === '1'
   const [draft, setDraft] = useState(null)
   const [recent, setRecent] = useState(() => recentSearches(country))
+  const [viewed] = useState(() => recentRecords(country))
   const query = draft ?? submitted ?? ''
   const examples = getRecords(country).map((record) => record.plotNumber)
 
@@ -90,6 +91,20 @@ export default function Search() {
         </div>
       </section>}
 
+      {viewed.length > 0 && <section className="pp-panel">
+        <h2>{t('product.recentRecords')}</h2>
+        <div className="pp-actions">
+          {viewed.map((recordId) => {
+            const record = getRecord(country, recordId)
+            return record && (
+              <Link key={recordId} className="pp-button" to={'/record/' + recordId}>
+                <bdi>{record.plotNumber} · {record.ownerName}</bdi>
+              </Link>
+            )
+          })}
+        </div>
+      </section>}
+
       {submitted !== null && (
         <section className="mt-6">
           <label className="flex min-h-12 items-center gap-2">
@@ -112,7 +127,7 @@ export default function Search() {
                     <span className="flex-1">
                       <span className="block text-lg font-bold text-forest">{r.ownerName}</span>
                       <span className="block text-ink/80">
-                        {r.plotNumber} · {r.perches} {t('record.perches')} · {r.place}
+                        {r.plotNumber} · {r.perches} {t('record.' + areaUnitKey(country))} · {r.place}
                       </span>
                     </span>
                     <ChevronRight className="shrink-0 text-forest rtl:rotate-180" size={24} aria-hidden="true" />

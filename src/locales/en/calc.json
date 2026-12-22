@@ -17,7 +17,8 @@
     "startOver": "Start over",
     "size": {
       "label": "Land size (optional)",
-      "hint": "Enter the size to see each person's portion of the land."
+      "hint": "Enter the size to see each person's portion of the land.",
+      "converted": "About {{sqft}} sq ft, {{acres}} acres or {{hectares}} hectares."
     },
     "units": { "lk": "perches", "pk": "marla" },
     "q": {

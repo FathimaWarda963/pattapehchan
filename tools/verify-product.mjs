@@ -10,6 +10,9 @@ const storage = new Map([['pp-country', 'pk']])
 globalThis.localStorage = {
   getItem: (key) => storage.get(key) ?? null,
   setItem: (key, value) => storage.set(key, value),
+  removeItem: (key) => storage.delete(key),
+  key: (index) => [...storage.keys()][index] ?? null,
+  get length() { return storage.size },
 }
 globalThis.document = { documentElement: {} }
 
@@ -17,7 +20,8 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, a
 try {
   const { default: i18n } = await vite.ssrLoadModule('/src/i18n.js')
   const { default: App } = await vite.ssrLoadModule('/src/App.jsx')
-  const { analyzeRecord, getRecord, getRecords, roadSides, searchRecords } = await vite.ssrLoadModule('/src/data/records.js')
+  const { analyzeRecord, areaUnitKey, getRecord, getRecords, roadAccessEntries, roadSides, searchRecords } = await vite.ssrLoadModule('/src/data/records.js')
+  const backup = await vite.ssrLoadModule('/src/data/backup.js')
   const activity = await vite.ssrLoadModule('/src/data/activity.js')
   const { laws } = await vite.ssrLoadModule('/src/data/inheritance/rulesets.js')
   const { show, add, frac } = await vite.ssrLoadModule('/src/data/inheritance/engine.js')
@@ -30,10 +34,40 @@ try {
   assert.deepEqual(terms(getRecord('lk', 'LK-003')), [])
   assert.deepEqual(roadSides(getRecord('lk', 'LK-003')), ['north', 'east'])
   assert.equal(searchRecords('pk', '  KHAN ')[0].id, 'PK-001')
+  assert.equal(searchRecords('lk', 'temple road')[0].id, 'LK-001')
+  assert.equal(searchRecords('lk', 'gunawardena')[0].id, 'LK-001')
   assert.equal(searchRecords('lk', 'DEMO-PK-204').length, 0)
   assert.equal(searchRecords('pk', 'does not exist').length, 0)
   assert.equal(getRecords('invalid').length, 0)
-  console.log('PASS sample records, search, road filter predicate, and assistant rules')
+  assert.deepEqual(terms(getRecord('pk', 'PK-003')), [])
+  assert.deepEqual(terms(getRecord('pk', 'PK-004')), ['boundaries', 'road', 'mortgage', 'history'])
+  assert.deepEqual(terms(getRecord('lk', 'LK-004')), [])
+  assert.deepEqual(terms(getRecord('lk', 'LK-005')), ['dispute', 'deed', 'boundaries', 'road'])
+  assert.equal(areaUnitKey('pk'), 'marla')
+  assert.equal(areaUnitKey('lk'), 'perches')
+  const pk2 = analyzeRecord(getRecord('pk', 'PK-002'))
+  assert.ok(pk2.find(({ term }) => term === 'mortgage').evidence.some(({ key, lender }) =>
+    key === 'mortgageOpen' && lender === 'Sample Lender'))
+  assert.ok(pk2.find(({ term }) => term === 'boundaries').evidence[0].sides.includes('west'))
+  assert.ok(analyzeRecord(getRecord('pk', 'PK-004')).find(({ term }) => term === 'history')
+    .evidence.some(({ key }) => key === 'historyOwnerMismatch'))
+  const roadWithoutName = { ...getRecord('pk', 'PK-001'), boundaries: { ...getRecord('pk', 'PK-001').boundaries, north: { type: 'road' } } }
+  assert.deepEqual(roadAccessEntries(roadWithoutName), [{ side: 'north', name: null }])
+  const mortgageRecord = {
+    ownerName: 'A. Owner', deedNumber: 'DEMO-1',
+    boundaries: { north: { type: 'road', name: 'Road' }, east: { type: 'land', name: 'East' }, south: { type: 'land', name: 'South' }, west: { type: 'land', name: 'West' } },
+    history: [
+      { year: 2010, type: 'sale', from: 'B. Seller', to: 'A. Owner' },
+      { year: 2011, type: 'mortgage', to: 'Sample Bank' },
+      { year: 2012, type: 'mortgage', to: 'Sample Bank' },
+      { year: 2013, type: 'mortgageRelease', from: 'Sample Bank' },
+    ],
+  }
+  assert.deepEqual(terms(mortgageRecord), ['mortgage'])
+  assert.equal(analyzeRecord(mortgageRecord).find(({ term }) => term === 'mortgage').evidence.length, 1)
+  mortgageRecord.history.push({ year: 2014, type: 'mortgageRelease', from: 'Sample Bank' })
+  assert.deepEqual(terms(mortgageRecord), [])
+  console.log('PASS sample records, search, assistant evidence, unit labels, and mortgage matching')
 
   assert.deepEqual(activity.toggleBookmark('pk', 'PK-002'), ['PK-002'])
   assert.deepEqual(activity.bookmarks('lk'), [])
@@ -50,7 +84,12 @@ try {
   for (const query of ['1', '2', '3', '4', '5', '6']) activity.rememberSearch('pk', query)
   assert.deepEqual(activity.recentSearches('pk'), ['6', '5', '4', '3', '2'])
   assert.deepEqual(activity.recentSearches('lk'), [])
-  console.log('PASS bookmarking, checklist isolation, legacy progress, and recent searches')
+  activity.rememberRecord('pk', 'PK-001')
+  activity.rememberRecord('pk', 'PK-002')
+  activity.rememberRecord('pk', 'PK-001')
+  assert.deepEqual(activity.recentRecords('pk'), ['PK-001', 'PK-002'])
+  assert.deepEqual(activity.recentRecords('lk'), [])
+  console.log('PASS bookmarking, checklist isolation, legacy progress, recent searches, and recent records')
 
   const result = laws['lk-general'].run({ spouse: true, children: 2, childDied: false })
   assert.deepEqual(result.rows.map((row) => show(row.each)), ['1/2', '1/4'])
@@ -96,15 +135,23 @@ try {
     ['/', /Select|English/], ['/welcome', /Skip walkthrough/], ['/country', /Sri Lanka/],
     ['/home', /Guided mode/], ['/guide', /Choose a task/], ['/search?q=Khan', /A\. Khan/],
     ['/search?q=Ahmed&road=1', /0 results/], ['/record/PK-002', /The deed number is missing/],
-    ['/record/invalid', /Record not found/], ['/compare?a=PK-001&b=PK-002', /Comparison ready/],
+    ['/record/PK-001', /marla/],
+    ['/record/invalid', /Record not found/], ['/summary?record=PK-002', /Prepare for a lawyer/],
+    ['/summary?record=PK-002', /Mortgage to Sample Lender in 2017/],
+    ['/summary?record=PK-004', /Ownership history in this sample/],
+    ['/summary', /Checklist summary/], ['/summary?record=invalid', /Record not found/],
+    ['/compare?a=PK-001&b=PK-002', /Comparison ready/],
     ['/compare?a=PK-001&b=PK-001', /different second record/], ['/saved', /S\. Ahmed/],
     ['/check?record=PK-002&guided=1&item=deed', /1 of 9 steps done/],
     ['/help?q=mortgage', /Mortgage/], ['/help#road', /id="road" open/], ['/calculator', /Review answers/],
     ['/track', /This is a simulation/], ['/track?id=PP-1001', /still processing/],
     ['/track?id=PP-1002', /Keep a copy/], ['/track?id=pp-1003', /which document is missing/],
-    ['/track?id=unknown', /No application found/], ['/settings', /High contrast/], ['/bad-route', /couldn’t find/],
+    ['/track?id=unknown', /No application found/], ['/settings', /High contrast/], ['/settings', /Backup and restore/], ['/bad-route', /couldn’t find/],
   ]
   for (const [path, expected] of pages) assert.match(await render(path), expected, path)
+  storage.set('pp-country', 'lk')
+  assert.match(await render('/record/LK-001'), /perches/, '/record/LK-001')
+  storage.set('pp-country', 'pk')
   console.log(`PASS ${pages.length} route rendering scenarios`)
 
   const locale = async (lang) => JSON.parse(await readFile(new URL(`../src/locales/${lang}/product.json`, import.meta.url), 'utf8'))
@@ -117,10 +164,50 @@ try {
     assert.equal(document.documentElement.dir, lang === 'ur' ? 'rtl' : 'ltr')
     assert.match(await render('/record/PK-002'), new RegExp(i18n.t('product.assistant')))
   }
+  const summaryLocale = async (lang) => JSON.parse(await readFile(new URL(`../src/locales/${lang}/summary.json`, import.meta.url), 'utf8'))
+  const summaryBase = leaves(await summaryLocale('en')).sort()
+  for (const lang of ['ur', 'si', 'ta']) {
+    assert.deepEqual(leaves(await summaryLocale(lang)).sort(), summaryBase, `${lang} summary locale coverage`)
+  }
+  const checkLocale = async (lang) => JSON.parse(await readFile(new URL(`../src/locales/${lang}/check.json`, import.meta.url), 'utf8'))
+  const checkBase = leaves(await checkLocale('en')).sort()
+  for (const lang of ['ur', 'si', 'ta']) {
+    assert.deepEqual(leaves(await checkLocale(lang)).sort(), checkBase, `${lang} checklist locale coverage`)
+  }
+  const settingsLocale = async (lang) => JSON.parse(await readFile(new URL(`../src/locales/${lang}/trackSettings.json`, import.meta.url), 'utf8'))
+  const settingsBase = leaves(await settingsLocale('en')).sort()
+  for (const lang of ['ur', 'si', 'ta']) {
+    assert.deepEqual(leaves(await settingsLocale(lang)).sort(), settingsBase, `${lang} settings locale coverage`)
+  }
   assert.deepEqual(activity.toggleBookmark('pk', 'PK-002'), [])
   activity.clearSearches('pk')
   assert.deepEqual(activity.recentSearches('pk'), [])
-  console.log('PASS translated assistant, locale key parity, language direction, and clearing saved state')
+  activity.toggleBookmark('pk', 'PK-001')
+  activity.saveProgress('pk', 'PK-001', ['deed'])
+  activity.rememberSearch('pk', 'Plot 24')
+  activity.rememberRecord('pk', 'PK-001')
+  activity.clearActivity()
+  assert.deepEqual(activity.bookmarks('pk'), [])
+  assert.deepEqual(activity.getProgress('pk', 'PK-001'), [])
+  assert.deepEqual(activity.recentSearches('pk'), [])
+  assert.deepEqual(activity.recentRecords('pk'), [])
+  console.log('PASS translated assistant, locale key parity, language direction, clearing saved state, and clearing all activity')
+
+  storage.set('pp-bookmarks-pk', '["PK-001"]')
+  storage.set('pp-settings', '{"text":"large","contrast":true,"audio":false}')
+  const backupText = backup.serializeBackup()
+  const parsedBackup = JSON.parse(backupText)
+  assert.equal(parsedBackup.app, 'pattapehchan')
+  assert.equal(parsedBackup.version, 1)
+  assert.equal(parsedBackup.data['pp-bookmarks-pk'], '["PK-001"]')
+  storage.delete('pp-bookmarks-pk')
+  storage.set('pp-settings', '{}')
+  assert.equal(backup.importBackup(backupText), Object.keys(parsedBackup.data).length)
+  assert.deepEqual(activity.bookmarks('pk'), ['PK-001'])
+  assert.equal(JSON.parse(storage.get('pp-settings')).text, 'large')
+  assert.throws(() => backup.importBackup('{broken'))
+  assert.throws(() => backup.importBackup(JSON.stringify({ app: 'pattapehchan', version: 1, data: { 'bad-key': 'x' } })))
+  console.log('PASS backup export and validated import')
 } finally {
   await vite.close()
 }

@@ -55,5 +55,40 @@
       { "year": 2012, "type": "sale", "from": "P. Raj", "to": "A. Selvam" },
       { "year": 2017, "type": "inheritance", "from": "A. Selvam", "to": "T. Selvam" }
     ]
+  },
+  {
+    "id": "LK-004",
+    "ownerName": "N. Jayasinghe",
+    "plotNumber": "Lot 21",
+    "deedNumber": "SAMPLE-1004",
+    "place": "Sample Ward, Example District",
+    "perches": 8.75,
+    "boundaries": {
+      "north": { "type": "land", "name": "Lot 20 (P. Silva)" },
+      "east": { "type": "house", "name": "Lot 22 (M. Perera)" },
+      "south": { "type": "field", "name": "Vegetable field" },
+      "west": { "type": "road", "name": "Station Road" }
+    },
+    "history": [
+      { "year": 2013, "type": "sale", "from": "P. Jayasinghe", "to": "N. Jayasinghe" }
+    ]
+  },
+  {
+    "id": "LK-005",
+    "ownerName": "R. Kumar",
+    "plotNumber": "Lot 18",
+    "deedNumber": "",
+    "place": "Sample Town, Example District",
+    "perches": 22,
+    "boundaries": {
+      "north": { "type": "land", "name": "Lot 17 (S. Devi)" },
+      "east": { "type": "field" },
+      "south": { "type": "house", "name": "Lot 19 (A. Raj)" },
+      "west": { "type": "land", "name": "Lot 16 (M. Kumar)" }
+    },
+    "history": [
+      { "year": 2009, "type": "sale", "from": "S. Kumar", "to": "R. Kumar" },
+      { "year": 2021, "type": "dispute", "from": "Neighbour, Lot 17", "open": true }
+    ]
   }
 ]
