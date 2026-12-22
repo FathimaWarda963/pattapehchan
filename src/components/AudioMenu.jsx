@@ -17,10 +17,11 @@ const buzz = (ms) => {
 
 // options: [{ id, text, hint?, lang?, clip?, onChoose }]
 // Tap = hear the next option. Press and hold = choose the option you just heard.
-export default function AudioMenu({ options, onActive, announce, gate = false, className = '' }) {
+export default function AudioMenu({ options, onActive, announce, gate = false }) {
   const { t, i18n } = useTranslation()
   const [index, setIndex] = useState(-1)
   const [problem, setProblem] = useState(null)
+  const [speaking, setSpeaking] = useState(false)
   const timer = useRef(null)
   const held = useRef(false)
   const lang = i18n.language
@@ -43,14 +44,20 @@ export default function AudioMenu({ options, onActive, announce, gate = false, c
     const o = options[i]
     const optionLang = o.lang || lang
     setProblem(null)
+    const quiet = () => setSpeaking(false)
     listen({
       clipUrl: o.clip,
       pieces: [`${o.text}. ${o.hint || t('spoken.hold')}`],
       lang: optionLang,
       rate: 0.9,
-      onEnd: () => {},
-      onProblem: () => setProblem(optionLang),
+      onEnd: quiet,
+      onStop: quiet,
+      onProblem: () => {
+        quiet()
+        setProblem(optionLang)
+      },
     })
+    setSpeaking(true)
   }
 
   const step = () => {
@@ -115,7 +122,12 @@ export default function AudioMenu({ options, onActive, announce, gate = false, c
   const problemName = languages.find((l) => l.code === problem)?.name ?? ''
 
   return (
-    <div className={'w-24 shrink-0 ' + className} data-no-read>
+    <div className="pp-blob-dock" data-no-read>
+      {index >= 0 && (
+        <button type="button" className="pp-button pp-choose" onClick={choose}>
+          {t('product.select')}
+        </button>
+      )}
       <button
         type="button"
         aria-label={gate ? languages.map((l) => l.listen).join(' / ') : t('spoken.stripHelp')}
@@ -126,29 +138,16 @@ export default function AudioMenu({ options, onActive, announce, gate = false, c
         onClick={click}
         onKeyDown={key}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex min-h-32 w-full touch-manipulation select-none flex-col items-center justify-center gap-3 rounded-2xl border-4 border-forest bg-forest px-1 py-3 text-white shadow-md focus-visible:outline-gold"
+        className={'pp-blob' + (speaking ? ' pp-blob-speaking' : '')}
       >
-        <Volume2 size={48} aria-hidden="true" />
-        {gate ? (
-          <span className="flex flex-col items-center gap-1 text-center text-sm font-bold leading-tight">
-            {languages.map((l) => (
-              <span key={l.code} lang={l.code}>
-                {l.listen}
-              </span>
-            ))}
-          </span>
-        ) : (
-          <span className="text-base font-bold">{t('spoken.listen')}</span>
-        )}
-      </button>
-      <button type="button" className="pp-button mt-2 w-full px-1 text-sm wrap-anywhere" disabled={index < 0} onClick={choose}>
-        {t('product.select')}
+        <Volume2 size={38} aria-hidden="true" />
+        {!gate && <span className="text-sm font-bold">{t('spoken.listen')}</span>}
       </button>
 
       {problem && (
         <p
           role="alert"
-          className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-lg rounded-xl border-2 border-forest bg-paper p-4 text-ink shadow-xl"
+          className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-lg rounded-3xl border-2 border-forest bg-paper p-4 text-ink shadow-xl"
         >
           {t('spoken.noVoice', { language: problemName })}
         </p>

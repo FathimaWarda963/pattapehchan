@@ -3,7 +3,7 @@ export default function Logo({ compact = false }) {
   return (
     <div className="flex items-center gap-3">
       <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-        <rect width="44" height="44" rx="12" fill="#1f4d3a" />
+        <rect width="44" height="44" rx="12" fill="#456b5f"/>
         <polygon
           points="10,17 27,9 35,24 17,34"
           fill="none"
@@ -11,7 +11,7 @@ export default function Logo({ compact = false }) {
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        <circle cx="22" cy="21" r="3.2" fill="#d9a441" />
+        <circle cx="22" cy="21" r="3.2" fill="#e8a93a" />
       </svg>
       <span
         className={

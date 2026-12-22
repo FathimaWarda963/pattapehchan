@@ -139,7 +139,7 @@ export default function Search() {
         </section>
       )}
 
-      <p className="mt-8 text-sm text-ink/70">{t('search.sampleNote')}</p>
+      <p className="mt-8 text-sm text-ink/80">{t('search.sampleNote')}</p>
     </div>
   )
 }

@@ -143,7 +143,7 @@ function Notice({ children }) {
 function Result({ lawId, form, size, country }) {
   const { t } = useTranslation()
   const law = laws[lawId]
-  const basis = law.basis ? <p className="mt-4 text-sm text-ink/70">{t('calc.basis', { basis: law.basis })}</p> : null
+  const basis = law.basis ? <p className="mt-4 text-sm text-ink/80">{t('calc.basis', { basis: law.basis })}</p> : null
   const disclaimer = (
     <p className="mt-6 rounded-2xl border border-line bg-paper p-4 text-sm text-ink/80">
       {t('calc.disclaimer')}
@@ -406,10 +406,13 @@ export default function Calculator() {
               onChange={(e) => setSize(e.target.value)}
               className="mt-2 w-full min-h-[56px] rounded-2xl border-2 border-line bg-paper px-4 text-lg focus:border-forest focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
             />
-            <p id="size-hint" className="mt-2 text-sm text-ink/70">{t('calc.size.hint')}</p>
+feature/land-record-trust-and-safety
+            <p id="size-hint" className="mt-2 text-sm text-ink/80">{t('calc.size.hint')}</p>
             {sizeConversions && (
-              <p className="mt-1 text-sm text-ink/70">{t('calc.size.converted', sizeConversions)}</p>
+              <p className="mt-1 text-sm text-ink/80">{t('calc.size.converted', sizeConversions)}</p>
             )}
+            <p id="size-hint" className="mt-2 text-sm text-ink/80">{t('calc.size.hint')}</p>
+ main
             {!validArea && <p id="size-error" role="status" className="mt-2 font-semibold">{t('product.areaError')}</p>}
           </div>
 

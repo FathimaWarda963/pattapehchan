@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft,
   Globe,
   HelpCircle,
   Settings as GearIcon,
@@ -14,6 +13,7 @@ import { collectText, listen } from '../audio'
 import Logo from '../components/Logo'
 import AudioMenu from '../components/AudioMenu'
 import { ReadAloud } from '../components/Guidance'
+import TopChoices from '../components/TopChoices'
 
 function Row({ Icon, title, body }) {
   return (
@@ -84,14 +84,7 @@ export default function Welcome() {
     <main className="mx-auto max-w-2xl px-4 pt-6">
       <div dir="ltr" className="flex items-start gap-3">
         <div ref={content} dir={dir} className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
-          >
-            <ArrowLeft className="rtl:rotate-180" size={22} aria-hidden="true" />
-            {t('back')}
-          </button>
+                    <TopChoices onBack={() => navigate('/')} />
 
           <div className="mt-4">
             <Logo />

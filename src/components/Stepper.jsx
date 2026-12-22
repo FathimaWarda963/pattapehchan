@@ -16,7 +16,7 @@ export default function Stepper({ step, labels }) {
               <div className={'h-2 rounded-full ' + (n <= step ? 'bg-forest' : 'bg-line')} />
               <span
                 className={
-                  'mt-1 block text-sm ' + (current ? 'font-bold text-forest' : 'text-ink/70')
+                  'mt-1 block text-sm ' + (current ? 'font-bold text-forest' : 'text-ink/80')
                 }
               >
                 {label}
