@@ -13,7 +13,7 @@ export const languages = [
     code: 'en',
     name: 'English',
     dir: 'ltr',
-    font: '"Lora", serif',
+    font: '"Gabarito", sans-serif',
     prompt: 'Choose your language',
     listen: 'Listen',
     hold: 'Hold to choose',

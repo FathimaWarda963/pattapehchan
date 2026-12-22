@@ -6,6 +6,7 @@ import { getSaved } from '../storage'
 import { checkItems as ids, getProgress, saveProgress } from '../data/activity'
 import { getRecord } from '../data/records'
 import { ReadAloud } from '../components/Guidance'
+import UndoButton from '../components/UndoButton'
 
 export default function Check() {
   const country = getSaved('pp-country')
@@ -97,7 +98,7 @@ function Checklist({ country, record, missing, guided, setGuided, preferred }) {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggle(id)}
-                      className="mt-1 h-7 w-7 shrink-0 accent-[#1f4d3a]"
+                      className="mt-1 h-7 w-7 shrink-0 accent-forest"
                     />
                     <span className="flex-1 text-lg font-bold text-forest">
                       {i + 1}. {t(`check.items.${id}.title`)}
@@ -133,15 +134,18 @@ function Checklist({ country, record, missing, guided, setGuided, preferred }) {
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={reset}
+                    <UndoButton
+            label={t('check.reset')}
             disabled={done.length === 0}
-            className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-line bg-paper px-4 font-semibold text-forest disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-forest"
-          >
-            <RotateCcw size={20} aria-hidden="true" />
-            {t('check.reset')}
-          </button>
+            onAction={() => {
+              const before = done
+              reset()
+              return () => {
+                setDone(before)
+                saveProgress(country, record?.id, before)
+              }
+            }}
+          />
 
           <p className="mt-6 rounded-2xl border border-line bg-paper p-4 text-sm text-ink/80">
             {t('check.disclaimer')}

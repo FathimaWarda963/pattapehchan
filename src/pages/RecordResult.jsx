@@ -72,19 +72,19 @@ export default function RecordResult() {
       <Card title={t('record.deed')}>
         <dl className="grid gap-3">
           <div>
-            <dt className="text-sm text-ink/70">{t('record.plot')}</dt>
+            <dt className="text-sm text-ink/80">{t('record.plot')}</dt>
             <dd className="text-lg font-semibold">{record.plotNumber}</dd>
           </div>
           <div>
-            <dt className="text-sm text-ink/70"><HelpLink term="deed">{t('record.deed')}</HelpLink></dt>
+            <dt className="text-sm text-ink/80"><HelpLink term="deed">{t('record.deed')}</HelpLink></dt>
             <dd className="text-lg font-semibold">{record.deedNumber || t('product.missingValue')}</dd>
           </div>
           <div>
-            <dt className="text-sm text-ink/70">{t('record.place')}</dt>
+            <dt className="text-sm text-ink/80">{t('record.place')}</dt>
             <dd className="text-lg font-semibold">{record.place}</dd>
           </div>
           <div>
-            <dt className="text-sm text-ink/70">{t('record.extent')}</dt>
+            <dt className="text-sm text-ink/80">{t('record.extent')}</dt>
             <dd className="text-lg font-semibold">
               {record.perches} {t('record.perches')} ({sqft} {t('record.sqft')})
             </dd>

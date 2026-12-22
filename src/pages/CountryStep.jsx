@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { save } from '../storage'
 import { loadSettings } from '../settings'
 import { speakThen } from '../audio'
 import Logo from '../components/Logo'
 import AudioMenu from '../components/AudioMenu'
+import TopChoices from '../components/TopChoices'
 
 const countries = [
   { code: 'pk', labelKey: 'country.pk' },
@@ -44,14 +45,7 @@ export default function CountryStep() {
       <div dir="ltr" className="mx-auto flex max-w-lg items-start gap-3">
         <div dir={dir} className="flex min-w-0 flex-1 flex-col items-center">
           <div className="w-full">
-            <button
-              type="button"
-              onClick={() => navigate(state?.fromHome ? '/home' : '/')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
-            >
-              <ArrowLeft className="rtl:rotate-180" size={22} aria-hidden="true" />
-              {t('back')}
-            </button>
+                        <TopChoices onBack={() => navigate(state?.fromHome ? '/home' : '/')} />
           </div>
 
           <div className="mt-4">
