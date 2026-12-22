@@ -406,13 +406,12 @@ export default function Calculator() {
               onChange={(e) => setSize(e.target.value)}
               className="mt-2 w-full min-h-[56px] rounded-2xl border-2 border-line bg-paper px-4 text-lg focus:border-forest focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest"
             />
-feature/land-record-trust-and-safety
+            
             <p id="size-hint" className="mt-2 text-sm text-ink/80">{t('calc.size.hint')}</p>
             {sizeConversions && (
               <p className="mt-1 text-sm text-ink/80">{t('calc.size.converted', sizeConversions)}</p>
             )}
-            <p id="size-hint" className="mt-2 text-sm text-ink/80">{t('calc.size.hint')}</p>
- main
+            
             {!validArea && <p id="size-error" role="status" className="mt-2 font-semibold">{t('product.areaError')}</p>}
           </div>
 
