@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Home, Search, Calculator, ClipboardList, HelpCircle, Settings, Globe } from 'lucide-react'
+import { ArrowLeft, Home, Search, Calculator, ClipboardList, HelpCircle, Settings, Globe } from 'lucide-react'
 import { languages } from '../languages'
 import { save } from '../storage'
 import Logo from './Logo'
 import HoverTip from './HoverTip'
+import Icon3 from './Icons'
 import { stopAll } from '../audio'
 
 const navItems = [
@@ -15,9 +16,15 @@ const navItems = [
   { to: '/track', key: 'nav.track', Icon: ClipboardList },
 ]
 
+const pageIcons = {
+  '/search': 'search', '/check': 'check', '/calculator': 'calc', '/track': 'track',
+  '/help': 'help', '/settings': 'settings', '/guide': 'guide', '/saved': 'saved', '/compare': 'compare',
+}
+
 export default function Layout() {
   const { t, i18n } = useTranslation()
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key: historyKey } = useLocation()
+  const navigate = useNavigate()
   const main = useRef(null)
   useEffect(() => stopAll, [pathname])
   useEffect(() => {
@@ -26,24 +33,23 @@ export default function Layout() {
     else window.scrollTo(0, 0)
   }, [pathname, hash])
 
+  // If the page was opened directly, there's no history, so go Home
+  const goBack = () => (historyKey === 'default' ? navigate('/home') : navigate(-1))
+
   const changeLanguage = (e) => {
     i18n.changeLanguage(e.target.value)
     save('pp-lang', e.target.value)
   }
 
   const iconLink =
-    'flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-sm font-semibold text-forest hover:bg-cream focus-visible:outline-4 focus-visible:outline-forest'
+    'flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-sm font-semibold text-forest hover:bg-cream focus-visible:outline-4 focus-visible:outline-forest'
 
   return (
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:mx-4 focus:my-2 focus:p-3 focus:font-semibold">{t('product.skipMain')}</a>
       <header className="sticky top-0 z-10 bg-paper border-b border-line">
         <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-          <Link
-            to="/home"
-            aria-label="PattaPehchan"
-            className="rounded-xl focus-visible:outline-4 focus-visible:outline-forest"
-          >
+          <Link to="/home" aria-label="PattaPehchan" className="rounded-xl focus-visible:outline-4 focus-visible:outline-forest">
             <Logo compact />
           </Link>
 
@@ -55,7 +61,7 @@ export default function Layout() {
                   aria-describedby={id}
                   value={i18n.language}
                   onChange={changeLanguage}
-                  className="min-h-[56px] rounded-xl border border-line bg-paper px-2 text-base font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
+                  className="min-h-[56px] rounded-2xl border border-line bg-paper px-2 text-base font-semibold text-forest focus-visible:outline-4 focus-visible:outline-forest"
                 >
                   {languages.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -88,10 +94,19 @@ export default function Layout() {
       </header>
 
       <main ref={main} id="main-content" tabIndex={-1} className="pp-main flex-1 w-full mx-auto px-4 pt-6 pb-32">
+        {pathname !== '/home' && !pathname.startsWith('/record/') && (
+          <div className="mb-4 flex items-center justify-between">
+            <button type="button" className="pp-button pp-back" onClick={goBack}>
+              <ArrowLeft className="rtl:rotate-180" size={20} aria-hidden="true" />
+              {t('back')}
+            </button>
+            {pageIcons[pathname] && <Icon3 name={pageIcons[pathname]} />}
+          </div>
+        )}
         <Outlet />
       </main>
 
-      <nav className="pp-bottom fixed bottom-0 inset-x-0 z-10 bg-paper border-t border-line shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <nav className="pp-bottom fixed bottom-0 inset-x-0 z-10 bg-paper border-t border-line">
         <ul className="max-w-2xl mx-auto grid grid-cols-4">
           {navItems.map(({ to, key, Icon, end }) => (
             <li key={to}>

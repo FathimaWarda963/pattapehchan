@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Search, ShieldCheck, Calculator, ClipboardList, ChevronRight, MapPin } from 'lucide-react'
+import { ChevronRight, MapPin } from 'lucide-react'
 import { getSaved } from '../storage'
 import { loadSettings } from '../settings'
 import AudioMenu from '../components/AudioMenu'
+import Icon, { Fields } from '../components/Icons'
 import { checkItems, getProgress } from '../data/activity'
 import { getRecords } from '../data/records'
 
 const tasks = [
-  { to: '/search', key: 'home.find', Icon: Search },
-  { to: '/check', key: 'home.check', Icon: ShieldCheck },
-  { to: '/calculator', key: 'home.inherit', Icon: Calculator },
-  { to: '/track', key: 'home.track', Icon: ClipboardList },
+  { to: '/search', key: 'home.find', icon: 'search' },
+  { to: '/check', key: 'home.check', icon: 'check' },
+  { to: '/calculator', key: 'home.inherit', icon: 'calc' },
+  { to: '/track', key: 'home.track', icon: 'track' },
 ]
 
 export default function Home() {
@@ -39,8 +40,8 @@ export default function Home() {
   }))
 
   return (
-    <div dir="ltr" className="flex items-start gap-3">
-      <div dir={dir} className="min-w-0 flex-1">
+    <div dir="ltr">
+      <div dir={dir}>
         <Link
           to="/country"
           state={{ fromHome: true }}
@@ -51,7 +52,8 @@ export default function Home() {
           <span className="text-ink/70 underline">{t('change')}</span>
         </Link>
 
-        <h1 className="font-display mt-6 text-3xl font-bold text-forest">{t('home.welcome')}</h1>
+        <div className="mt-4"><Fields /></div>
+        <h1 className="font-display mt-5 text-3xl font-bold text-forest">{t('home.welcome')}</h1>
         <p className="mt-2 text-lg text-ink/80">{t('home.subtitle')}</p>
         <div className="pp-actions">
           <Link className="pp-button pp-primary" to="/guide">{t('product.guide')}</Link>
@@ -63,24 +65,16 @@ export default function Home() {
           <Link className="pp-link inline-block py-3" to={resumePath || '/search'}>{t(resumePath ? 'product.resume' : 'home.find.title')}</Link>
         </section>
 
-        <ul className="mt-6 grid gap-4">
-          {tasks.map(({ to, key, Icon }, i) => (
+        <ul className="mt-6 grid gap-3">
+          {tasks.map(({ to, key, icon }, i) => (
             <li key={to}>
-              <Link
-                to={to}
-                className={
-                  'flex items-center gap-4 min-h-[88px] rounded-2xl bg-paper border shadow-md p-4 transition hover:border-forest hover:shadow-lg active:scale-[0.99] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-forest ' +
-                  (active === i ? 'border-forest ring-4 ring-forest/40' : 'border-line')
-                }
-              >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-forest text-white">
-                  <Icon size={28} aria-hidden="true" />
-                </span>
+              <Link to={to} className={'pp-task' + (active === i ? ' ring-4 ring-forest/40' : '')}>
+                <Icon name={icon} size={68} />
                 <span className="flex-1">
                   <span className="block text-xl font-bold text-forest">{t(key + '.title')}</span>
-                  <span className="block mt-1 text-base text-ink/80">{t(key + '.desc')}</span>
+                  <span className="mt-1 block text-base text-ink/80">{t(key + '.desc')}</span>
                 </span>
-                <ChevronRight className="shrink-0 text-forest rtl:rotate-180" size={24} aria-hidden="true" />
+                <ChevronRight className="shrink-0 text-forest rtl:rotate-180" size={22} aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -88,12 +82,7 @@ export default function Home() {
       </div>
 
       {audioOn && (
-        <AudioMenu
-          options={options}
-          onActive={setActive}
-          announce={t('spoken.announce.home')}
-          className="sticky top-28 h-[calc(100svh-14rem)]"
-        />
+        <AudioMenu options={options} onActive={setActive} announce={t('spoken.announce.home')} />
       )}
     </div>
   )

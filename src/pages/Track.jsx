@@ -152,7 +152,7 @@ export default function Track() {
                       </p>
                       <p className="text-ink/90">{t(`track.stageDesc.${s}`)}</p>
                       {app.dates[i] && (
-                        <p className="text-sm text-ink/70">{formatDate(app.dates[i])}</p>
+                        <p className="text-sm text-ink/80">{formatDate(app.dates[i])}</p>
                       )}
                     </li>
                   )
@@ -169,7 +169,7 @@ export default function Track() {
         </div>
       )}
 
-      <p className="mt-6 text-sm text-ink/70">{t('track.sampleNote')}</p>
+      <p className="mt-6 text-sm text-ink/80">{t('track.sampleNote')}</p>
       <p className="mt-2 rounded-2xl border border-line bg-paper p-4 text-sm text-ink/80">
         {t('track.disclaimer')}
       </p>
